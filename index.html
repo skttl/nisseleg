@@ -15,6 +15,12 @@ main{display:grid;grid-template-columns:1fr 27% 1fr;align-items:center;gap:3%;wi
 #poster{width:100%;display:block;border:4px solid #ffdb86;outline:1px solid #a56025;border-radius:7px;box-shadow:0 12px 35px #020f22aa}
 button{cursor:pointer;color:inherit;font:inherit;border:none}
 button:focus-visible{outline:4px solid white;outline-offset:6px}
+button#poster{padding:0;cursor:zoom-in;background:none}
+#poster img{display:block;width:100%;border-radius:3px}
+#posterView{position:fixed;inset:0;z-index:10;background:#030c19;cursor:zoom-out;overflow:hidden}
+#posterView img{width:100%;height:100%;object-fit:contain}
+#posterView button{position:absolute;top:14px;right:14px;border:1px solid #ffdb86;background:#071d35;color:white;border-radius:50%;width:44px;height:44px;font-size:26px}
+body:has(#posterView:not([hidden])){overflow:hidden}
 .wheel{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:100%;background:linear-gradient(#fff0af,#ce8130 57%,#ffdc76);box-shadow:0 5px #904414,0 13px 22px #00112c88}
 .wheel svg{position:absolute;inset:0;width:100%;overflow:visible}
 .spin{background:linear-gradient(#e63946,#b30e2c);border:2px solid #ffd589;box-shadow:0 4px #780f26,0 8px 16px #00132988;border-radius:40px;padding:.6em 1.65em;margin:2.9vh auto 12px;font-size:clamp(16px,1.5vw,26px)}
@@ -130,7 +136,9 @@ canvas{z-index:-3}
 <button id="reset">↻ &nbsp; Nulstil begge hjul</button>
 <main>
  <section></section>
- <img id="poster" src="Poster.png" alt="Plakat for nisselegen">
+ <button id="poster" aria-label="Vis plakaten i fuld skærm" aria-haspopup="dialog">
+  <img src="Poster.png" alt="Plakat for nisselegen">
+ </button>
  <section></section>
  <div id="result" hidden aria-live="polite">
   <h2></h2>
@@ -138,12 +146,40 @@ canvas{z-index:-3}
   <button class="spin" id="next">Tilbage til hjulene</button>
  </div>
 </main>
+<div id="posterView" hidden role="dialog" aria-modal="true" aria-label="Nisselegens plakat">
+ <img src="Poster.png" alt="Plakat for nisselegen">
+ <button aria-label="Luk plakaten">×</button>
+</div>
 <script>
 const groups = [
  ['Anders','Gorm','Janik','Jens','Kim','Martin','Morten','Peter Bo','Raith','Sara','Smedegaard','Stendal'],
  ['Benjamin','Brian','Hans Henrik','Kaagaard','Simone','Søren']
 ]
 const $ = selector => document.querySelector(selector)
+const posterView = $('#posterView')
+$('#poster').onclick = ()=>{
+ posterView.hidden = false
+ $('main').inert = $('#reset').inert = true
+ $('#posterView button').focus({preventScroll:true})
+ // Keep the viewport-sized view when the browser restricts fullscreen.
+ if(document.fullscreenEnabled && !document.fullscreenElement){
+  posterView.requestFullscreen().catch(()=>{})
+ }
+}
+function closePoster(){
+ if(posterView.hidden) return
+ if(document.fullscreenElement === posterView) document.exitFullscreen().catch(()=>{})
+ posterView.hidden = true
+ $('main').inert = $('#reset').inert = false
+ $('#poster').focus({preventScroll:true})
+}
+posterView.onclick = closePoster
+document.addEventListener('keydown',event=>{
+ if(event.key === 'Escape') closePoster()
+})
+document.addEventListener('fullscreenchange',()=>{
+ if(!document.fullscreenElement) closePoster()
+})
 const panels = [...document.querySelectorAll('section')]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let drawn = [], lastWheel
@@ -187,7 +223,7 @@ function render(){
  })
 }
 async function spin(index,names,angle){
- document.querySelectorAll('button').forEach(button=>button.disabled=true)
+ document.querySelectorAll('main button, #reset').forEach(button=>button.disabled=true)
  const pick = Math.floor(Math.random()*names.length)
  const name = names[pick]
  lastWheel = index
@@ -208,6 +244,7 @@ async function spin(index,names,angle){
  if(!reduced.matches) celebrate()
 }
 function showWheels(){
+ $('#poster').disabled = false
  $('main').classList.remove('show')
  $('#result').hidden = true
  render()
