@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="da">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nisseleg</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 95%,#337996,#103855 57%,#05172e);color:#fff7de;text-align:center;font: bold 16px "Trebuchet MS",sans-serif;min-height:100svh;display:grid;align-content:center;padding:65px 2vw 85px}
+canvas,.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.snow i{position:absolute;background:white;border-radius:100%;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-5vh)}to{transform:translate(5vw,105vh)}}
+h1,h2{font:bold italic clamp(54px,min(7.5vw,11vh),116px)/1 Georgia,serif;margin:0 0 5vh;text-shadow:0 3px #cf313e,0 6px #84182d,0 8px 14px #0007}
+h1:before,h1:after{content:"✦";color:#ffdc81;font:normal .42em Georgia;vertical-align:middle;margin:0 .7em;text-shadow:0 0 18px orange}
+main{display:grid;grid-template-columns:1fr 27% 1fr;align-items:center;gap:3%;width:min(96vw,155vh,1720px);margin:auto}
+#poster{width:100%;display:block;border:4px solid #ffdb86;outline:1px solid #a56025;border-radius:7px;box-shadow:0 12px 35px #020f22aa}
+button{cursor:pointer;color:inherit;font:inherit;border:none}
+button:focus-visible{outline:4px solid white;outline-offset:6px}
+.wheel{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:100%;background:linear-gradient(#fff0af,#ce8130 57%,#ffdc76);box-shadow:0 5px #904414,0 13px 22px #00112c88}
+.wheel svg{position:absolute;inset:0;width:100%;overflow:visible}
+.spin{background:linear-gradient(#e63946,#b30e2c);border:2px solid #ffd589;box-shadow:0 4px #780f26,0 8px 16px #00132988;border-radius:40px;padding:.6em 1.65em;margin:2.9vh auto 12px;font-size:clamp(16px,1.5vw,26px)}
+.spin:hover:enabled,.wheel:hover:enabled{filter:brightness(1.12)}
+.spin:active{transform:translateY(3px)}
+:disabled{cursor:default}
+small{display:block;color:#ffdf98;text-shadow:0 1px 5px #00152a;font-size:clamp(13px,1.1vw,18px)}
+#reset{position:absolute;top:69px;right:3vw;background:#071d35;border:2px solid #ffdb86;padding:9px 16px;border-radius:24px;font-size:14px;z-index:2}
+main.show{display:block}
+.show section,.show #poster{display:none}
+#photo{width:100%;max-height:53vh;object-fit:contain;display:block;filter:drop-shadow(0 8px 16px #00162d)}
+@media(prefers-reduced-motion:no-preference){
+ #photo{animation:reveal 6s ease-in-out}
+ @keyframes reveal{
+  from{opacity:.45;filter:blur(32px) drop-shadow(0 8px 16px #00162d)}
+  to{opacity:1;filter:blur(0) drop-shadow(0 8px 16px #00162d)}
+ }
+}
+h2{font-size:clamp(30px,4vw,70px);margin:0 0 20px}
+body:has(.show) h1{font-size:44px;margin-bottom:3vh}
+@media(max-width:760px) and (orientation:portrait){
+ body{padding:60px 2vw 42px}
+ h1,body:has(.show) h1{font-size:42px;margin-bottom:2vh}
+ #reset{top:auto;bottom:6px;position:fixed;right:50%;transform:translateX(50%);background:#071d35}
+ main{grid-template-columns:1fr 1fr;width:96vw;gap:3vh 3vw}
+ #poster{grid-area:1/1/2/3;width:min(48vw,25vh);margin:auto;position:sticky;top:0;z-index:1}
+ .spin{padding:.55em .9em;margin-top:16px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ body{padding:35px 2vw 15px}
+ h1,body:has(.show) h1{font-size:8vh;margin-bottom:4vh}
+ #reset{top:36px;font-size:12px}
+ .spin{margin:12px auto 6px;padding:5px 15px}
+}
+.lights,.parade{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+canvas{z-index:-3}
+.lights{z-index:-2}
+.lights i{position:absolute;width:10px;height:18px;border-radius:50%;background:radial-gradient(ellipse at 38% 30%,white,transparent 36%),currentColor;box-shadow:0 0 9px,0 0 19px;animation:blink 2.4s infinite ease-in-out}
+@keyframes blink{0%,45%,100%{opacity:1}65%,80%{opacity:.28;box-shadow:0 0 3px}}
+.parade svg{position:absolute;left:0;bottom:10px;height:clamp(36px,7.8vh,92px);width:auto;animation:drive 32s linear infinite}
+.parade .cola{animation-delay:-16s;filter:drop-shadow(0 0 4px #ff392f)}
+@keyframes drive{from{transform:translateX(101vw)}48%,100%{transform:translateX(-110%)}}
+.parade .sleigh{top:clamp(18px,4vh,44px);height:clamp(42px,8vh,95px);animation:fly 36s linear 2s infinite;transform:translateX(-110%)}
+@keyframes fly{0%{transform:translateX(-110%)}34%,100%{transform:translateX(101vw)}}
+.sleigh g{animation:bob 2.4s ease-in-out infinite alternate}
+.sleigh g:last-child{animation-delay:-.6s}
+@keyframes bob{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.snow,.parade{display:none}.lights i{animation:none}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<div class="parade" aria-hidden="true">
+ <svg class="sleigh" viewBox="0 0 328 118">
+  <path d="M170 58 Q215 100 265 60" fill="none" stroke="#ffc85b" stroke-width="4"/>
+  <g>
+   <path fill="#ffe195" d="M0 64l9-3 3-10 3 10 9 3-9 3-3 10-3-10zM24 33l5-2 2-6 2 6 6 2-6 2-2 6-2-6z"/>
+   <path fill="#d79223" d="M41 83h105q13 0 17-17 21 7 6 26H47z"/>
+   <path d="M60 90v11m80-12v12m-98 0h123q24 0 17-16" stroke="#ffda71" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <rect x="34" y="46" width="36" height="36" rx="6" fill="#ca1728"/>
+   <rect x="42" y="24" width="29" height="23" rx="6" fill="#ef982d"/>
+   <path d="M52 47v35M34 63h36M74 47v35" stroke="white" stroke-width="5"/>
+   <path d="M56 24v22M42 35h29" stroke="#b11122" stroke-width="5"/>
+   <path d="M74 79q-4-55 43-34l13 36 17 4-6 7h-24l-14-14z" fill="#dc1026"/>
+   <path d="M103 54q17 32 42 2" stroke="#de122b" stroke-width="16" fill="none"/>
+   <circle cx="148" cy="55" r="9" fill="white"/>
+   <circle cx="96" cy="38" r="20" fill="#ffb879"/>
+   <path fill="white" d="M77 30q-5 24 11 22 17 22 33-9l-10-6q-13 13-21-5z"/>
+   <circle cx="105" cy="31" r="2.5"/><circle cx="115" cy="37" r="5" fill="#ff6441"/>
+   <path fill="#da1426" d="M69 25Q98-6 115 24L80 29z"/>
+   <path stroke="white" stroke-width="7" stroke-linecap="round" d="M79 27l34-3"/>
+   <circle cx="68" cy="26" r="7" fill="white"/>
+  </g>
+  <g fill="#b96829">
+   <path d="M205 54q49 16 61-19l20 1 32 9q-1 16-32 12l-23 23h-42z"/>
+   <path d="M225 72l-15 19-17-10m48-9-13 23h-14m42-24 19 14 14-8m-23-15 27 5 10 17M275 37l-6-21m4 10-23-6-7-8m18 10-3-11m16 18 17-9" fill="none" stroke="#b96829" stroke-linejoin="round" stroke-width="8" stroke-linecap="round"/>
+   <path stroke="#ffce55" stroke-width="6" d="M251 55l20 12m-36-8-4 19"/>
+   <circle cx="287" cy="40" r="3" fill="#201219"/><circle cx="317" cy="47" r="6" fill="#ff3434" style="filter:drop-shadow(0 0 5px red)"/>
+  </g>
+ </svg>
+ <svg viewBox="0 0 212 104">
+  <path d="M8 85h198" stroke="#101323" stroke-width="13"/>
+  <path fill="white" d="M7 78Q8 60 43 60l9-29h41V8h112v68H88v9H8z"/>
+  <path fill="#ffdb32" d="M47 48l6-20h40v29H47z"/>
+  <path fill="#193849" d="M53 54l3-12h29v12z"/>
+  <circle cx="70" cy="49" r="7" fill="#be6926"/>
+  <path d="M61 46q9-11 17 0z"/>
+  <path fill="#c41228" d="M5 80q10-22 33-10l20 10h38v9H5zM94 69h112v8H94z"/>
+  <text fill="#be0821" font-family="Georgia" font-weight="900" x="101" y="48" font-size="24" textLength="98" lengthAdjust="spacingAndGlyphs">TUBORG</text>
+  <text fill="#be0821" x="55" y="39" font-size="8">TUBORG</text>
+  <path d="M91 10q8-11 21-4h52q18-8 26 0l17 3" fill="none" stroke="#cff0ff" stroke-width="5"/>
+  <g fill="#cc1022" stroke="#100f1a" stroke-width="8"><circle cx="25" cy="88" r="12"/><circle cx="171" cy="88" r="12"/></g>
+  <path d="M4 75h7" stroke="#fff9bd" stroke-width="5"/>
+ </svg>
+ <svg class="cola" viewBox="0 0 332 104">
+  <path stroke="#160e1b" stroke-width="14" d="M10 82H320"/>
+  <g fill="#cf001c" stroke="#ffebac" stroke-width="2.6" stroke-linejoin="round">
+   <path d="M4 81V53l40-5 8-20Q65 6 112 5v76H51q-17-32-37 0z"/>
+   <rect x="122" y="8" width="206" height="65" rx="3"/>
+   <path d="M44 48l9-17h24v17zM85 31h16v13H85z" fill="#29192c"/>
+   <path d="M79 30v45H54V52h25M6 57h35M69 29V4M15 54v23" fill="none"/>
+  </g>
+  <rect x="125" y="11" width="200" height="59" rx="3" stroke="#fffadd" stroke-width="3" stroke-dasharray="2 5" fill="none"/>
+  <text x="225" y="52" text-anchor="middle" fill="white" font-family="Brush Script MT,Segoe Script,cursive" font-style="italic" font-size="36" textLength="151" lengthAdjust="spacingAndGlyphs">Coca-Cola</text>
+  <text x="133" y="34" fill="#fff5c3">❄</text><text x="302" y="60" fill="#fff5c3">❄</text>
+  <path d="M3 72h9M53 83h36" stroke="#fff6b8" stroke-width="6"/>
+  <g fill="#bdada6" stroke="#171324" stroke-width="9">
+   <circle cx="33" cy="86" r="13"/><circle cx="118" cy="86" r="12"/><circle cx="149" cy="86" r="12"/>
+   <circle cx="272" cy="86" r="12"/><circle cx="303" cy="86" r="12"/>
+  </g>
+ </svg>
+</div>
+<div class="lights" aria-hidden="true"></div><div class="snow" aria-hidden="true"></div>
+<h1>Nisseleg</h1>
+<button id="reset">↻ &nbsp; Nulstil begge hjul</button>
+<main>
+ <section></section>
+ <img id="poster" src="Poster.png" alt="Plakat for nisselegen">
+ <section></section>
+ <div id="result" hidden aria-live="polite">
+  <h2></h2>
+  <img id="photo" alt="">
+  <button class="spin" id="next">Tilbage til hjulene</button>
+ </div>
+</main>
+<script>
+const groups = [
+ ['Anders','Gorm','Janik','Jens','Kim','Martin','Morten','Peter Bo','Raith','Sara','Smedegaard','Stendal'],
+ ['Benjamin','Brian','Hans Henrik','Kaagaard','Simone','Søren']
+]
+const $ = selector => document.querySelector(selector)
+const panels = [...document.querySelectorAll('section')]
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+let drawn = [], lastWheel
+try { drawn = JSON.parse(localStorage.getItem('nisseleg-drawn') || '[]') } catch {}
+function save(){
+ try { localStorage.setItem('nisseleg-drawn',JSON.stringify(drawn)) } catch {}
+}
+function render(){
+ panels.forEach((panel,index)=>{
+  const names = groups[index].filter(name=>!drawn.includes(name))
+  const n = names.length
+  const angle = 360/(n || 1)
+  const colors = index ? ['#066556','#109277','#054e48'] : ['#a0112d','#df303e','#871832']
+  const slices = names.map((name,i)=>{
+   const a = angle*Math.PI/360
+   const x = 225*Math.cos(a), y = 225*Math.sin(a)
+   const color = colors[n%2 && i===n-1 ? 2 : i%2]
+   return `<g transform="rotate(${i*angle-90})">
+    ${n===1 ? `<circle r="225" fill="${color}"/>` :
+    `<path d="M0 0 L${x} ${-y} A225 225 0 0 1 ${x} ${y}Z" fill="${color}" stroke="#ffdf91" stroke-width="1.5"/>`}
+    <text x="209" y="8" text-anchor="end" fill="#fff9df" font-size="${name.length>9?23:26}">${name}</text></g>`
+  }).join('')
+  const bulbs = Array.from({length:36},(_,i)=>`<circle transform="rotate(${10*i})" cy="-237" r="5" fill="#fffde1" stroke="#e49c37"/>`).join('')
+  panel.innerHTML = `<button class="wheel" aria-label="Drej hjul ${index+1}. ${names.join(', ')}">
+  <svg viewBox="-250 -250 500 500" aria-hidden="true">
+   <circle r="246" fill="#723719" stroke="#ffeda4" stroke-width="3"/>
+   <circle r="237" fill="${colors[0]}" stroke="#e9a23c" stroke-width="17"/>
+   ${bulbs}<g class="disc">${slices}</g>
+   <circle r="49" fill="#a4571d" stroke="#ffefa9" stroke-width="4"/>
+   <circle r="43" fill="#ffcf60"/>
+   <path d="M0 -34 L9 -11 34 -10 15 6 21 29 0 16 -21 29 -15 6 -34 -10 -9 -11Z" fill="#fff8d6" stroke="#ce8622" stroke-width="2"/>
+   <path d="M-23 -264 Q0 -278 23 -264 L0 -207Z" fill="#ffce55" stroke="#833a14" stroke-width="4"/>
+   <circle cy="-254" r="7" fill="#fff6cd"/>
+  </svg></button>
+  <button class="spin">${n?'Drej hjulet':'Alle er trukket'}</button>
+  <small>${n} af ${groups[index].length} tilbage</small>`
+  for(const button of panel.querySelectorAll('button')){
+   button.disabled = !n
+   button.onclick = ()=>spin(index,names,angle)
+  }
+ })
+}
+async function spin(index,names,angle){
+ document.querySelectorAll('button').forEach(button=>button.disabled=true)
+ const pick = Math.floor(Math.random()*names.length)
+ const name = names[pick]
+ lastWheel = index
+ $('#photo').src = name+'.png'
+ const disc = panels[index].querySelector('.disc')
+ await disc.animate([{transform:'rotate(0deg)'},{transform:`rotate(${2160-pick*angle}deg)`}],
+  {duration:reduced.matches?0:4300,easing:'cubic-bezier(.15,.55,.18,1)',fill:'forwards'}).finished
+ await new Promise(done=>setTimeout(done,reduced.matches?0:650))
+ drawn.push(name)
+ save()
+ $('h2').textContent = name + ' skal gætte hvem dette er'
+ $('#photo').alt = name
+ $('main').classList.add('show')
+ $('#result').hidden = false
+ $('#next').disabled = false
+ $('#reset').disabled = false
+ $('#next').focus({preventScroll:true})
+ if(!reduced.matches) celebrate()
+}
+function showWheels(){
+ $('main').classList.remove('show')
+ $('#result').hidden = true
+ render()
+ const focus = panels[lastWheel].querySelector('.spin:enabled') || $('.spin:enabled') || $('#reset')
+ focus.focus({preventScroll:true})
+}
+$('#next').onclick = showWheels
+$('#reset').onclick = ()=>{
+ if(drawn.length && confirm('Skal alle navne tilbage på begge hjul?')){
+  drawn = []
+  save()
+  showWheels()
+ }
+}
+render()
+
+function celebrate(){
+ for(let i=0;i<70;i++){
+  const piece = document.createElement('span')
+  piece.style.cssText = 'position:fixed;pointer-events:none;top:45%;left:50%;color:'+['gold','white','#ff5353','#71ffd2'][i%4]
+  piece.textContent = i%2?'✦':'❄'
+  document.body.append(piece)
+  const dx = Math.random()*120-60
+  piece.animate([{}, {transform:`translate(${dx*.7}vw,-${Math.random()*65}vh) rotate(180deg)`,offset:.35},
+   {transform:`translate(${dx}vw,65vh) rotate(540deg)`,opacity:0}],1500+Math.random()*1500).onfinish=()=>piece.remove()
+ }
+}
+for(let i=0;i<140;i++){
+ const dot = document.createElement('i')
+ const size = 1+Math.random()*5
+ dot.style.cssText = `left:${Math.random()*100}%;top:0;width:${size}px;height:${size}px;opacity:${Math.random()};animation-duration:${35/size}s;animation-delay:-${Math.random()*40}s`
+ $('.snow').append(dot)
+}
+function winter(){
+ const canvas = $('canvas'), c = canvas.getContext('2d')
+ const w = innerWidth,h = innerHeight
+ canvas.width=w*devicePixelRatio
+ canvas.height=h*devicePixelRatio
+ c.scale(devicePixelRatio,devicePixelRatio)
+ for(let i=0;i<w/4;i++){
+  c.fillStyle='rgba(255,255,255,'+Math.random()+')'
+  c.fillRect(Math.random()*w,Math.random()*h,2,2)
+ }
+ for(let layer=0;layer<2;layer++){
+  c.fillStyle=layer?'#071e32':'#124260'
+  for(let x=0;x<w+60;x+=14+Math.random()*30){
+   const height = h*(.09+Math.random()*.16+Math.pow(Math.abs(x/w-.5)*2,6)*.24)*(layer?.75:1)
+   for(let j=0;j<7;j++){
+    const y=h-height+j*height*.115, r=height*(.055+j*.022)
+    c.beginPath()
+    c.moveTo(x,y)
+    c.lineTo(x-r,y+height*.33)
+    c.lineTo(x+r,y+height*.33)
+    c.fill()
+   }
+  }
+ }
+ c.fillStyle='#cee7f4'
+ c.beginPath()
+ c.moveTo(0,h)
+ for(let x=0;x<=w;x++) c.lineTo(x,h-15-3*Math.cos(x/92))
+ c.lineTo(w,h)
+ c.fill()
+ const drops = Math.max(2,Math.round(w/340))
+ const y = x=>Math.abs(Math.sin(x/w*Math.PI*drops))*Math.min(34,h*.04)
+ c.strokeStyle='#07121a'
+ c.lineWidth=4
+ c.beginPath()
+ for(let x=0;x<w;x++) c.lineTo(x,y(x))
+ c.stroke()
+ $('.lights').replaceChildren()
+ const colors=['#ff5556','#ffdb62','#50f6bc','#ffac49','#80caff']
+ for(let x=12,i=0;x<w;x+=37,i++){
+  c.fillStyle='#08191d'
+  c.fillRect(x-4,y(x),8,10)
+  const bulb=document.createElement('i')
+  bulb.style.cssText=`left:${x-5}px;top:${y(x)+7}px;color:${colors[i%5]};animation-delay:-${i*.6}s`
+  $('.lights').append(bulb)
+ }
+}
+winter()
+addEventListener('resize',winter)
+</script>
+</html>
