@@ -232,17 +232,10 @@ async function spin(index,names,angle){
  lastWheel = index
  $('#photo').src = name+'.png'
  sound.hidden = !groups[0].includes(name)
- if(!sound.hidden){
-  sound.src = name+'.mp3'
-  // Prime playback during the click for browsers that require a user gesture.
-  sound.play().catch(()=>{})
-  sound.pause()
- }
+ if(!sound.hidden) sound.src = name+'.mp3'
  const disc = panels[index].querySelector('.disc')
  await disc.animate([{transform:'rotate(0deg)'},{transform:`rotate(${2160-pick*angle}deg)`}],
   {duration:reduced.matches?0:4300,easing:'cubic-bezier(.15,.55,.18,1)',fill:'forwards'}).finished
- // The result also exposes playback controls if autoplay is blocked.
- if(!sound.hidden) sound.play().catch(()=>{})
  await new Promise(done=>setTimeout(done,reduced.matches?0:650))
  drawn.push(name)
  save()
