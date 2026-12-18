@@ -32,6 +32,7 @@ small{display:block;color:#ffdf98;text-shadow:0 1px 5px #00152a;font-size:clamp(
 main.show{display:block}
 .show section,.show #poster{display:none}
 #photo{width:100%;max-height:53vh;object-fit:contain;display:block;filter:drop-shadow(0 8px 16px #00162d)}
+#sound:not([hidden]){display:block;width:min(320px,90%);height:36px;margin:12px auto 0}
 @media(prefers-reduced-motion:no-preference){
  #photo{animation:reveal 6s ease-in-out}
  @keyframes reveal{
@@ -143,6 +144,7 @@ canvas{z-index:-3}
  <div id="result" hidden aria-live="polite">
   <h2></h2>
   <img id="photo" alt="">
+  <audio id="sound" controls hidden aria-label="Lyd til det udtrukne navn"></audio>
   <button class="spin" id="next">Tilbage til hjulene</button>
  </div>
 </main>
@@ -222,15 +224,25 @@ function render(){
   }
  })
 }
+const sound = $('#sound')
 async function spin(index,names,angle){
  document.querySelectorAll('main button, #reset').forEach(button=>button.disabled=true)
  const pick = Math.floor(Math.random()*names.length)
  const name = names[pick]
  lastWheel = index
  $('#photo').src = name+'.png'
+ sound.hidden = !groups[0].includes(name)
+ if(!sound.hidden){
+  sound.src = name+'.mp3'
+  // Prime playback during the click for browsers that require a user gesture.
+  sound.play().catch(()=>{})
+  sound.pause()
+ }
  const disc = panels[index].querySelector('.disc')
  await disc.animate([{transform:'rotate(0deg)'},{transform:`rotate(${2160-pick*angle}deg)`}],
   {duration:reduced.matches?0:4300,easing:'cubic-bezier(.15,.55,.18,1)',fill:'forwards'}).finished
+ // The result also exposes playback controls if autoplay is blocked.
+ if(!sound.hidden) sound.play().catch(()=>{})
  await new Promise(done=>setTimeout(done,reduced.matches?0:650))
  drawn.push(name)
  save()
@@ -244,6 +256,8 @@ async function spin(index,names,angle){
  if(!reduced.matches) celebrate()
 }
 function showWheels(){
+ sound.pause()
+ sound.currentTime = 0
  $('#poster').disabled = false
  $('main').classList.remove('show')
  $('#result').hidden = true
